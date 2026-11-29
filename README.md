@@ -1,39 +1,40 @@
-# YuEEG · 八通道湿电极 EEG 工程
+# YuEEG · 八通道 ADS1299 脑电采集
 
-**新电脑 / 新 agent 从这里接手：[2026-11-01 交接文档](docs/HANDOVER_2026-11-01.md)。最新屏幕已选 AM200Q460460LK；改版尚未完成，下面已通过的 FPC 检查仅属于旧 AM178 附件。**
+YuEEG 使用 ADS1299 和 ESP32-S3 采集八通道湿电极信号，支持隔离 USB CDC 和 Wi-Fi UDP。**首次打样验证 ADS1299 和 ESP32-S3，选 Rev G 主板即可。** 它是 70 × 80 mm、四层、1.6 mm 的独立采集主板。屏幕和充电副板可以在核心采集通过后再做。
 
-正在开发 **Rev H：NP-BX1 单节电池、独立模拟／数字板叠放、SCH16T-K01 IMU**，见 [Rev H 状态](hardware/YuEEG_8CH_RevH_Stack/README.md)。主三板与无源屏幕延长板已布线并通过静态检查；探针固定、公差、屏幕最终装配及实物采集仍待验证。当前 `Firmware/ads1299_driver/` 实现连续相对姿态和静止对准后的3秒相对轨迹，用户已选择不部署基站；[使用说明](docs/REVH_INDOOR_NAV.md)包含有效性与漂移边界。开发固件已编译并通过软件测试，尚未实物验证。Rev G 固件和二进制保存在其[冻结目录](hardware/YuEEG_8CH_RevG/firmware/)，以下 Rev G 内容仍是此前已发布的工程评审版本。
+![Rev G 主板斜视渲染](hardware/YuEEG_8CH_RevG/jlc_smt_review/RevG_MAIN_70x80_render.png)
 
-以下为**此前发布的 Rev G 工程评审记录**：ADS1299 + ESP32-S3-WROOM-1-N16R8，主板 **70 × 80 mm**、隔离充电副板 **44 × 48 mm**，另有 35 × 67 mm 屏幕载板，各板元件均在正面，AMOLED 在主板上方叠装。
+## 嘉立创打板和贴片
 
-支持隔离 USB CDC 与 Wi-Fi UDP 并行、microSD 原始帧备份、状态灯和 CO5300 AMOLED。主板仅由受保护的 2S 电池供电采集，副板提供独立充电 Type-C。**充电前拔下整个电极线束。**
+| PCB | 用途 | Gerber | SMT 上传文件 |
+|---|---|---|---|
+| **Rev G 主板 · 70 × 80 mm · 四层** | ADS1299、ESP32-S3、隔离数据 USB、microSD | [MAIN Gerber ZIP](hardware/YuEEG_8CH_RevG/order_gerbers/YuEEG_RevG_MAIN_70x80_Gerber.zip) | [BOM](hardware/YuEEG_8CH_RevG/jlc_smt_review/MAIN_BOM_REVIEW.csv) · [CPL 坐标](hardware/YuEEG_8CH_RevG/jlc_smt_review/MAIN_CPL_REVIEW.csv) |
+| AM178 载板 · 35 × 67 mm · 两层 | 主板 20 针接口转到 AM178 / CO5300 的 24 针屏幕母座 | [DISPLAY Gerber ZIP](hardware/YuEEG_8CH_RevG/order_gerbers/YuEEG_RevG_DISPLAY_35x67_Gerber.zip) | [BOM](hardware/YuEEG_8CH_RevG/jlc_smt_review/DISPLAY_BOM_REVIEW.csv) · [CPL 坐标](hardware/YuEEG_8CH_RevG/jlc_smt_review/DISPLAY_CPL_REVIEW.csv) |
+| 隔离充电副板 · 44 × 48 mm · 四层 | 为 2S 电池充电，沿用 Rev F | [POWER Gerber ZIP](hardware/YuEEG_8CH_RevG/order_gerbers/YuEEG_RevG_POWER_44x48_RevF_Gerber.zip) | [BOM](hardware/YuEEG_8CH_RevG/jlc_smt_review/POWER_BOM_REVIEW.csv) · [CPL 坐标](hardware/YuEEG_8CH_RevG/jlc_smt_review/POWER_CPL_REVIEW.csv) |
 
-- [使用指南](docs/GETTING_STARTED.md) · [硬件入口](hardware/README.md)
-- [Rev G 固件、命令和协议](hardware/YuEEG_8CH_RevG/firmware/ads1299_driver/README.md) · [Rev H 开发固件](Firmware/ads1299_driver/README.md)
-- [Rev G 设计与复核](hardware/YuEEG_8CH_RevG/DISPLAY_INTEGRATION.md)
-- [完整评审包](hardware/YuEEG_8CH_RevG_AM178_review.zip)
-- [目录说明](docs/PROJECT_STRUCTURE.md) · [更新记录](CHANGELOG.md)
+1. **每块板单独下单。** 首批只测采集时，上传 MAIN Gerber ZIP，并在板厂预览确认 70 × 80 mm、四层、1.6 mm，以及板框和隔离槽。主板有 **68 处**焊盘内过孔需填孔封帽，充电副板有 **12 处**。按对应板的制造说明确认工艺。 [制造与装配说明](hardware/YuEEG_8CH_RevG/fabrication_review/ASSEMBLY_NOTES.md)
+2. **开启 SMT 后，上传同一行的 BOM 和 CPL。** 主板两份文件已核对 298 个位号一致。BOM 是匹配复核稿，主板 116 行中已填 3 个 LCSC C 号。生产前逐项锁定料号、检查库存与贴装状态，并用贴片预览确认原点、顶面、旋转与极性。重点检查 ADS1299、宽体 ADuM4160BRIZ、4.99 kΩ 0.1% 输入电阻、C0G 电容和连接器。 [贴片匹配说明](hardware/YuEEG_8CH_RevG/jlc_smt_review/README.md)
+3. **安排通孔件后焊。** 主板 J1301、J401、J602 在 SMT 坐标表之外。若同时做显示，先确认屏为 AM178Q368448LK / CO5300，断电核对 OCN 母座方向及 3.3 V、1.8 V 和 GND 后再插屏。 [AM178 接线与装配](hardware/YuEEG_8CH_RevG/DISPLAY_INTEGRATION.md)
 
-| 项目 | Rev G 历史设计 |
-|---|---|
-| 采集 | ADS1299，8 通道湿电极，默认 500 SPS、增益 12，共享 REF、独立 BIAS |
-| 控制器 | ESP32-S3-WROOM-1-N16R8，双核 240 MHz、16 MB Flash、8 MB PSRAM |
-| 电源 | 模拟 ±2.5 V；2S 电池保护/均衡在主板，隔离充电在副板 |
-| Type-C | 主板 DATA/FLASH 隔离数据；副板 CHARGE 无数据，不给采集电路供电 |
-| 显示 | OSPTEK AM178Q368448LK CO5300 QSPI，10 mm 绝缘支柱 + 35 × 67 mm 两层载板 |
-| 存储 | SDMMC 1-bit microSD，128 KiB 缓冲，50 字节带 CRC 原始帧 |
-| 装配 | 普通 PTS645 SMT 按键、电解电容在正面；三块板背面无贴片器件 |
-| PCB | 主板 305 封装 / 16 页；副板 50 封装 / 4 页，均为四层；新增屏幕载板 15 封装 / 1 页、两层 |
+## 首板怎么测试
 
-![Rev G 主板叠装预览](hardware/YuEEG_8CH_RevG/review/PCB_3D_top.png)
+1. **先测供电。** 电极、屏幕、SD 卡和充电副板先保持断开。断电查短路和极性。Rev G 通过电池口接匹配的 2S 电池，接口有 B+、MID 和 B−。单路可调电源不能直接模拟带中点的 2S 电池。DATA/FLASH USB 只负责隔离数据与烧录。上电测 GND、+3V3、+2V5A、−2V5A，并记录电流。 [供电、充电与接口指南](docs/GETTING_STARTED.md)
+2. **烧录 Rev G 固件。** 使用归档的 Rev G 源码或二进制。主板上电后接 DATA/FLASH，检查 USB CDC 和 ADS1299 ID。固件默认 500 SPS、增益 12，可用内部测试源确认八路数据和 DRDY 节拍。 [Rev G 固件与命令](hardware/YuEEG_8CH_RevG/firmware/ads1299_driver/README.md)
+3. **从外部逐路验证。** J1301 的 1 脚为 REF、2 脚为 BIAS、3 到 10 脚依次为 CH8 到 CH1。用模拟信号源或电极等效网络核对通道顺序、极性、幅值，记录输入短接底噪、50 Hz 共模干扰、丢帧和漏采计数。
+4. **逐项打开外围。** 先验证 USB 采集，再开 Wi-Fi，之后再加入 SD、屏幕。每次只改变一项，比较底噪和采样连续性。首板为离体台架验证。人体连接和隔离性能需单独验收，充电前关闭采集并拔掉整个电极线束。
 
-屏幕图案为示意。PCB 面积不等于整机体积，电池和外壳尚未选定。20 芯直通有键屏幕线束、通孔装配和焊盘内过孔填孔封帽要求见交付包。主板与载板静态 ERC/DRC/未连接/原理图一致性均为零，隔离副板沿用 Rev F 零错误报告，固件已编译且 6 项主机协议测试通过；实物噪声、并发、充电、温升和隔离验证尚未完成，不能视为已获人体使用放行。
+从仓库根目录执行以下命令。将 COM8 换成实际端口，串口采集需要安装 pyserial。
 
 ```powershell
-python Firmware/tools/test_protocol.py
 python scripts/verify_review.py
+python Firmware/tools/test_protocol.py
+python Firmware/tools/receive_eeg.py --serial COM8 --command start > samples.csv
+# 无线输出启用后可改用 UDP 9000 接收
+python Firmware/tools/receive_eeg.py --udp 9000 > samples_udp.csv
 ```
 
-Rev D、Rev E、Rev F 保持冻结，可从 [历史索引](hardware/archive/README.md) 回溯。项目许可为仓库中的 [MIT License with Restrictions](LICENSE)，不是不附加限制的标准 MIT。
+## 硬件和版本
 
-2026-11-01：Rev H 模拟／数字板的层间接口已改为专用贴片 BTB（0.8mm、20触点、8.5mm合高），撤销排针／排母方案；原生检查已通过，具体淘宝配对SKU仍待确认。详见[贴片板间连接说明](docs/REVH_SMT_BTB.md)。
+- **Rev G** 是首板复核基线。三块板已通过静态 ERC、DRC 与原理图一致性检查，冻结文件和制造包由校验脚本绑定。实物采集和装配仍待验证。 [KiCad 工程与检查记录](hardware/YuEEG_8CH_RevG/README.md)
+- **Rev H** 是开发中的模拟板、数字板和 NP-BX1 电源条板方案。根目录的 ESP32 固件为 Rev H 开发版。低矮 FPC 电极转接板和 JST GH 电源副板是工程候选，整机接口和装配尚未完成验证。 [Rev H 工程](hardware/YuEEG_8CH_RevH_Stack/README.md) · [电极接口改版](docs/REVH_WEARABLE_ELECTRODES.md) · [电源副板候选](hardware/YuEEG_8CH_RevH_Stack/power_low_profile/README.md)
+- Rev A 至 Rev E 的历史版本，包括带测试点的 Rev E 一体板，见 [硬件归档](hardware/archive/README.md)。
